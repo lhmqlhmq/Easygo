@@ -6,64 +6,109 @@
 <title>出行助理</title>
 
 <style>
+html { font-size: 130%; }
+
 body {
-  margin:0;
-  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-  background:#f5f5f0;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f5f5f0;
 }
 
 .app {
-  max-width:430px;
-  margin:0 auto;
-  min-height:100vh;
-  padding:20px;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h2 { margin: 0 0 10px 0; }
+
+.sub {
+  color: #666;
+  margin-bottom: 18px;
+}
+
+.transport {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.transport button {
+  flex: 1;
+  padding: 14px 0;
+  border-radius: 14px;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  background: #e8e8e2;
+  transition: 0.15s;
+}
+
+.transport button.active {
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+}
+
+.transport button:active {
+  transform: scale(0.97);
 }
 
 .card {
-  background:white;
-  padding:16px;
-  border-radius:16px;
-  margin-bottom:12px;
-  box-shadow:0 4px 12px rgba(0,0,0,0.05);
-  cursor:pointer;
-  transition:0.2s;
+  background: white;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  cursor: pointer;
+  transition: 0.15s;
 }
 
-.card:active {
-  transform:scale(0.97);
+.card:active { transform: scale(0.97); }
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  font-size: 1rem;
 }
 
 .button {
-  background:#2563eb;
-  color:white;
-  padding:14px;
-  border:none;
-  border-radius:12px;
-  width:100%;
-  font-size:16px;
-  cursor:pointer;
+  margin-top: 12px;
+  background: #2563eb;
+  color: white;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  width: 100%;
+  font-size: 1rem;
+  cursor: pointer;
 }
 
-.button:active {
-  opacity:0.9;
-}
+.button:active { opacity: 0.9; }
 
-input {
-  width:100%;
-  padding:12px;
-  border-radius:10px;
-  border:1px solid #ddd;
-  font-size:16px;
-  margin-bottom:12px;
+.small {
+  margin-top: 18px;
+  text-align: center;
+  color: #b8b8b0;
+  font-size: 0.75rem;
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
 <h2>🚀 出行助理</h2>
+<div class="sub">极简出行 · 一键导航 · 一键搜索</div>
+
+<!-- 出行方式选择 -->
+<div class="transport">
+  <button id="walkBtn" class="active" onclick="setMode('walking')">🚶 步行</button>
+  <button id="busBtn" onclick="setMode('transit')">🚌 公交</button>
+</div>
 
 <div class="card" onclick="navigate('Lange Voort 261C, 2343 CE Oegstgeest')">
 🎓 橙子学校
@@ -79,34 +124,93 @@ input {
 
 <hr style="margin:24px 0;">
 
-<h3>YouTube 搜索</h3>
-
+<h3>▶️ YouTube 搜索</h3>
 <input id="ytInput" placeholder="输入搜索关键词">
-<button class="button" onclick="searchYT()">搜索</button>
+<button class="button" onclick="searchYT()">打开 YouTube App 搜索</button>
+
+<div class="small">Design by Jason LiHao</div>
 
 </div>
 
 <script>
 
-function navigate(address){
-  const url = "https://www.google.com/maps/dir/?api=1&destination=" 
-              + encodeURIComponent(address) 
-              + "&travelmode=walking";
+let travelMode = "walking";
 
-  // ✅ 不再使用 window.open
+function setMode(mode){
+  travelMode = mode;
+
+  document.getElementById("walkBtn").classList.remove("active");
+  document.getElementById("busBtn").classList.remove("active");
+
+  if(mode === "walking"){
+    document.getElementById("walkBtn").classList.add("active");
+  } else {
+    document.getElementById("busBtn").classList.add("active");
+  }
+}
+
+function navigate(address){
+
+  const modeParam = travelMode === "walking" ? "walking" : "transit";
+
+  const url =
+    "https://www.google.com/maps/dir/?api=1&destination=" +
+    encodeURIComponent(address) +
+    "&travelmode=" + modeParam;
+
   window.location.href = url;
+}
+
+function isAndroid() {
+  return /Android/i.test(navigator.userAgent);
+}
+
+function isIOS() {
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent);
 }
 
 function searchYT(){
   const kw = document.getElementById("ytInput").value.trim();
   if(!kw) return;
 
-  const url = "https://www.youtube.com/results?search_query=" 
-              + encodeURIComponent(kw);
+  const q = encodeURIComponent(kw);
+  const webUrl = "https://www.youtube.com/results?search_query=" + q;
 
-  // ✅ 不再使用 window.open
-  window.location.href = url;
+  if (isAndroid()) {
+
+    const intentUrl =
+      "intent://www.youtube.com/results?search_query=" + q +
+      "#Intent;scheme=https;package=com.google.android.youtube;end";
+
+    window.location.href = intentUrl;
+
+    setTimeout(function(){
+      window.location.href = webUrl;
+    }, 900);
+
+    return;
+  }
+
+  if (isIOS()) {
+
+    const appUrl = "youtube://search?query=" + q;
+    window.location.href = appUrl;
+
+    setTimeout(function(){
+      window.location.href = webUrl;
+    }, 900);
+
+    return;
+  }
+
+  window.location.href = webUrl;
 }
+
+document.getElementById("ytInput").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    searchYT();
+  }
+});
 
 </script>
 
