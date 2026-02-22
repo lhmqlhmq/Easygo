@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>出行助理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f0;--card:#fff;--text:#1a1a1a;--t2:#6b6b6b;--ac:#2563eb;--acl:#dbeafe;--red:#ef4444;--rl:#fef2f2;--gl:#f0fdf4;--ol:#fff7ed;--pl:#f5f3ff;--r:18px;--sh:0 2px 16px rgba(0,0,0,.06)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{font-family:'DM Sans','Noto Sans SC',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+.app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative;background:var(--bg);display:flex;flex-direction:column}
+.hidden{display:none!important}
+
+/* ── Onboarding ── */
+.ob{min-height:100dvh;display:flex;flex-direction:column;background:#fff}
+.ob-pg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;text-align:center}
+.ob-ico{width:120px;height:120px;border-radius:32px;display:flex;align-items:center;justify-content:center;font-size:56px;margin-bottom:40px}
+.ob-ti{font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:12px}
+.ob-su{font-size:16px;color:var(--t2);line-height:1.6;white-space:pre-line}
+.ob-dots{display:flex;gap:8px;justify-content:center;padding:20px}
+.ob-dot{width:8px;height:8px;border-radius:4px;background:#ddd;transition:all .3s}
+.ob-dot.on{width:24px;background:var(--ac)}
+.ob-bot{padding:0 24px 32px}
+.ob-btn{width:100%;padding:18px;border:none;border-radius:16px;background:var(--ac);color:#fff;font-size:17px;font-weight:600;font-family:inherit;cursor:pointer}
+.ob-btn:active{opacity:.85}
+.ob-skip{display:block;margin:12px auto 0;background:none;border:none;color:var(--t2);font-size:15px;font-family:inherit;cursor:pointer;padding:8px 16px}
+
+/* ── Header ── */
+.hdr{display:flex;align-items:center;padding:16px 20px 8px}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-logo span:first-child{font-size:24px}
+.hdr-logo span:last-child{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.hdr-btn{margin-left:auto;width:40px;height:40px;border:none;background:none;font-size:20px;cursor:pointer;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.hdr-btn:active{background:#eee}
+
+/* ── Transport bar ── */
+.tbar{display:flex;gap:6px;padding:4px;margin:8px 20px 4px;background:#eeeee8;border-radius:14px}
+.tchip{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border:none;border-radius:11px;background:none;font-size:15px;font-family:inherit;font-weight:500;cursor:pointer;transition:all .25s cubic-bezier(.4,0,.2,1);color:var(--t2)}
+.tchip.on{background:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+
+/* ── Location cards ── */
+.locs{flex:1;padding:12px 20px 0;display:flex;flex-direction:column;gap:10px}
+.lc{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);cursor:pointer;transition:all .15s;user-select:none;animation:ci .4s cubic-bezier(.4,0,.2,1) both}
+.lc:active{transform:scale(.97)}
+@keyframes ci{from{opacity:0;transform:translateY(16px)}}
+.lc-ico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.lc-ico.home{background:var(--gl)}.lc-ico.work{background:var(--acl)}.lc-ico.shopping{background:var(--ol)}.lc-ico.school{background:var(--pl)}.lc-ico.restaurant,.lc-ico.hospital,.lc-ico.heart{background:var(--rl)}.lc-ico.gym{background:#ecfeff}.lc-ico.park{background:var(--gl)}.lc-ico.pin{background:#f5f5f0}.lc-ico.airport{background:var(--acl)}.lc-ico.train{background:var(--pl)}
+.lc-info{flex:1;min-width:0}
+.lc-nm{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.lc-addr{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-ar{font-size:20px;color:#ccc;flex-shrink:0;padding:4px 0 4px 8px}
+.lc-ar:active{color:#999}
+
+/* ── Add button ── */
+.add-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;margin:10px 20px 0;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);cursor:pointer;transition:all .15s;border:2px dashed #d5d5d0}
+.add-btn:active{transform:scale(.97);border-color:var(--ac)}
+.add-btn-icon{width:36px;height:36px;border-radius:10px;background:var(--acl);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ac);font-weight:700}
+.add-btn-text{font-size:15px;font-weight:600;color:var(--t2)}
+
+/* ── Empty state ── */
+.empty{padding:60px 40px;text-align:center;color:var(--t2)}
+.empty-i{font-size:56px;margin-bottom:16px;opacity:.4}
+.empty-t{font-size:17px;font-weight:500}
+.empty-s{font-size:14px;margin-top:6px;opacity:.6}
+
+/* ── YouTube ── */
+.ytb{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 20px 0;padding:16px;background:var(--rl);border:1.5px solid #fecaca;border-radius:var(--r);cursor:pointer;transition:all .15s}
+.ytb:active{transform:scale(.97)}
+.ytb-i{font-size:24px}.ytb-t{font-size:16px;font-weight:600;color:var(--red)}
+
+/* ── Watermark ── */
+.watermark{text-align:center;padding:20px 20px 24px;font-size:11px;color:#c0bfb8;letter-spacing:.3px;font-weight:500}
+
+/* ── Bottom Sheet / Overlay ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:100;display:flex;align-items:flex-end;justify-content:center;animation:fi .2s}
+@keyframes fi{from{opacity:0}}
+.sheet{width:100%;max-width:430px;background:#fff;border-radius:24px 24px 0 0;padding:20px 24px 32px;animation:su .3s cubic-bezier(.4,0,.2,1);max-height:90dvh;overflow-y:auto}
+@keyframes su{from{transform:translateY(100%)}}
+.sheet-handle{width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 20px}
+.sheet-title{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:20px}
+
+/* ── Form elements ── */
+.fl{font-size:14px;font-weight:600;margin-bottom:8px;display:block;color:var(--text)}
+.fh{font-size:12px;color:var(--t2);margin-bottom:8px}
+.fi{width:100%;padding:14px 18px;border:1.5px solid #e5e5e5;border-radius:14px;font-size:16px;font-family:inherit;background:#fafaf8;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--ac);background:#fff}
+.fi::placeholder{color:#bbb}
+.fg{margin-bottom:18px}
+.ig{display:flex;flex-wrap:wrap;gap:10px}
+.io{width:50px;height:50px;border-radius:14px;border:2px solid transparent;background:#f5f5f0;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;transition:all .15s}
+.io.sel{border-color:var(--ac);background:var(--acl)}
+.io:active{transform:scale(.9)}
+.abtn{width:100%;padding:16px;border:none;border-radius:14px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;transition:all .15s;margin-top:6px}
+.abtn:active{transform:scale(.97)}
+.abtn.pri{background:var(--ac);color:#fff}
+.abtn.red{background:var(--red);color:#fff}
+
+/* ── Menu items ── */
+.mi{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;cursor:pointer;transition:background .15s}
+.mi:active{background:#f5f5f0}
+.mi-i{font-size:22px}.mi-t{font-size:16px;font-weight:500}.mi-t.dg{color:var(--red)}
+
+/* ── Settings ── */
+.stp{min-height:100dvh;background:#fff;display:flex;flex-direction:column}
+.sth{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #eee}
+.stb{width:40px;height:40px;border:none;background:none;font-size:22px;cursor:pointer;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.stb:active{background:#f5f5f0}
+.stt{font-size:20px;font-weight:700}
+.sts{padding:20px}
+.stl{font-size:14px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.nao{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;cursor:pointer;transition:all .15s;border:2px solid transparent;margin-bottom:8px;background:#fafaf8}
+.nao.sel{background:var(--acl);border-color:var(--ac)}
+.nao:active{transform:scale(.98)}
+.nai{font-size:28px}.nal{font-size:16px;font-weight:500;flex:1}.nac{font-size:20px;color:var(--ac)}
+.abt{padding:20px;background:#fafaf8;border-radius:16px}
+.abt-ti{font-size:20px;font-weight:800;margin-bottom:4px}
+.abt-v{font-size:13px;color:var(--t2)}
+.abt-d{font-size:14px;color:var(--t2);margin-top:6px}
+
+/* ── Loading ── */
+.loading{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;gap:16px}
+.ld-ico{font-size:48px;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.ld-txt{font-size:22px;font-weight:700;color:var(--ac)}
+
+@supports(padding-bottom:env(safe-area-inset-bottom)){.app{padding-bottom:env(safe-area-inset-bottom)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  出行助理 — Vanilla JS, zero dependencies
+// ════════════════════════════════════════════════
+
+const ICONS = {home:"🏠",work:"🏢",shopping:"🛒",school:"🎓",restaurant:"🍜",gym:"💪",hospital:"🏥",park:"🌳",airport:"✈️",train:"🚆",heart:"❤️",pin:"📍"};
+const ICON_BG = {home:"var(--gl)",work:"var(--acl)",shopping:"var(--ol)",school:"var(--pl)",restaurant:"var(--rl)",hospital:"var(--rl)",heart:"var(--rl)",gym:"#ecfeff",park:"var(--gl)",airport:"var(--acl)",train:"var(--pl)",pin:"#f5f5f0"};
+
+const MODES = [
+  {id:"walking",icon:"🚶",label:"步行",web:"walking"},
+  {id:"transit",icon:"🚌",label:"公交",web:"transit"}
+];
+
+const NAV_APPS = [
+  {id:"google",label:"Google Maps",icon:"🗺️"},
+  {id:"apple",label:"Apple Maps",icon:"🧭"},
+  {id:"waze",label:"Waze",icon:"🔵"}
+];
+
+const DEFAULTS = [
+  {id:"1",name:"橙子学校",address:"Lange Voort 261C, 2343 CE Oegstgeest",icon:"school",order:0},
+  {id:"2",name:"旧家",address:"Mangoweg 271, 2321 HZ Leiden",icon:"home",order:1},
+  {id:"3",name:"新家",address:"Rhijngeesterstraatweg 22, 2342 AM Oegstgeest",icon:"heart",order:2}
+];
+
+const APP = "出行助理";
+
+// ── Storage ──
+function load(k,fb){try{const v=localStorage.getItem("ego_"+k);return v?JSON.parse(v):fb}catch{return fb}}
+function save(k,v){try{localStorage.setItem("ego_"+k,JSON.stringify(v))}catch{}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+// ── State ──
+let state = {
+  first: load("first",true),
+  locs: load("locs",DEFAULTS),
+  mode: load("mode","walking"),
+  navApp: load("app","google"),
+  page: "home",  // home | settings
+  obStep: 0,
+  sheet: null    // null | {type, data?}
+};
+
+function setState(patch){
+  Object.assign(state,patch);
+  render();
+}
+
+// ── Navigation URL builder ──
+function buildNavUrl(loc,mode,app){
+  const addr = encodeURIComponent(loc.address);
+  const m = MODES.find(t=>t.id===mode);
+  if(app==="apple") return `https://maps.apple.com/?daddr=${addr}&dirflg=${mode==="walking"?"w":"r"}`;
+  if(app==="waze") return `https://waze.com/ul?q=${addr}&navigate=yes`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${addr}&travelmode=${m.web}`;
+}
+
+// ── Helpers ──
+function h(tag,attrs,...children){
+  const el=document.createElement(tag);
+  if(attrs)Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="className")el.className=v;
+    else if(k==="onclick"||k==="oninput"||k==="onkeydown")el.addEventListener(k.slice(2),v);
+    else if(k==="style"&&typeof v==="object")Object.assign(el.style,v);
+    else el.setAttribute(k,v);
+  });
+  children.flat().forEach(c=>{
+    if(c==null)return;
+    el.appendChild(typeof c==="string"?document.createTextNode(c):c);
+  });
+  return el;
+}
+
+// ── Render ──
+const root = document.getElementById("app");
+
+function render(){
+  root.innerHTML="";
+  if(state.first) return renderOnboarding();
+  if(state.page==="settings") return renderSettings();
+  renderHome();
+}
+
+// ── Onboarding ──
+const OB=[
+  {icon:"🚀",bg:"#dbeafe",title:`欢迎使用${APP}`,sub:"极简出行，一键出发"},
+  {icon:"👆",bg:"#dcfce7",title:"一键导航",sub:"点击常用地点，直接开启导航\n无需输入地址"},
+  {icon:"▶️",bg:"#fef2f2",title:"YouTube 搜索",sub:"一键打开 YouTube 搜索\n快速找到你想看的内容"}
+];
+
+function renderOnboarding(){
+  const p=state.obStep;const pg=OB[p];
+  const ob=h("div",{className:"ob"},[
+    h("div",{className:"ob-pg"},[
+      h("div",{className:"ob-ico",style:{background:pg.bg}},pg.icon),
+      h("div",{className:"ob-ti"},pg.title),
+      h("div",{className:"ob-su"},pg.sub)
+    ]),
+    h("div",{className:"ob-dots"},OB.map((_,i)=>h("div",{className:"ob-dot"+(i===p?" on":"")}))),
+    h("div",{className:"ob-bot"},[
+      h("button",{className:"ob-btn",onclick:()=>{
+        if(p<2)setState({obStep:p+1});else finishOnboarding();
+      }},p<2?"下一步":"开始使用"),
+      p<2?h("button",{className:"ob-skip",onclick:finishOnboarding},"跳过"):null
+    ])
+  ]);
+  root.appendChild(ob);
+}
+
+function finishOnboarding(){
+  save("first",false);
+  setState({first:false,obStep:0});
+}
+
+// ── Home ──
+function renderHome(){
+  // Header
+  const hdr=h("div",{className:"hdr"},[
+    h("div",{className:"hdr-logo"},[h("span",null,"🚀"),h("span",null,APP)]),
+    h("button",{className:"hdr-btn",onclick:()=>setState({page:"settings"})},"⚙️")
+  ]);
+
+  // Transport bar
+  const tbar=h("div",{className:"tbar"},MODES.map(t=>
+    h("button",{className:"tchip"+(state.mode===t.id?" on":""),onclick:()=>{
+      save("mode",t.id);setState({mode:t.id});
+    }},[h("span",null,t.icon),h("span",null,t.label)])
+  ));
+
+  // Location cards
+  let locsEl;
+  if(state.locs.length===0){
+    locsEl=h("div",{className:"empty"},[
+      h("div",{className:"empty-i"},"📍"),
+      h("div",{className:"empty-t"},"还没有常用地点"),
+      h("div",{className:"empty-s"},"点击下方按钮添加地点")
+    ]);
+  }else{
+    locsEl=h("div",{className:"locs"},state.locs.map((l,i)=>{
+      const card=h("div",{className:"lc",onclick:()=>{
+        window.open(buildNavUrl(l,state.mode,state.navApp),"_blank");
+      }},[
+        h("div",{className:"lc-ico "+l.icon},ICONS[l.icon]||"📍"),
+        h("div",{className:"lc-info"},[
+          h("div",{className:"lc-nm"},l.name),
+          h("div",{className:"lc-addr"},l.address)
+        ]),
+        h("div",{className:"lc-ar",onclick:e=>{e.stopPropagation();setState({sheet:{type:"opts",data:l}});}},"⋯")
+      ]);
+      card.style.animationDelay=(i*0.05)+"s";
+      return card;
+    }));
+  }
+
+  // Add button
+  const addBtn=h("div",{className:"add-btn",onclick:()=>setState({sheet:{type:"add"}})},[
+    h("div",{className:"add-btn-icon"},"+"),
+    h("div",{className:"add-btn-text"},"添加新地点")
+  ]);
+
+  // YouTube
+  const ytb=h("div",{className:"ytb",onclick:()=>setState({sheet:{type:"yt"}})},[
+    h("span",{className:"ytb-i"},"▶️"),
+    h("span",{className:"ytb-t"},"YouTube 搜索")
+  ]);
+
+  // Watermark
+  const wm=h("div",{className:"watermark"},"Design by Jason LiHao");
+
+  root.append(hdr,tbar,locsEl,addBtn,ytb,wm);
+
+  // Sheet overlay
+  if(state.sheet) renderSheet();
+}
+
+// ── Sheets ──
+function renderSheet(){
+  const s=state.sheet;
+  if(!s)return;
+  const overlay=h("div",{className:"overlay",onclick:e=>{if(e.target===e.currentTarget)closeSheet();}});
+  const sheet=h("div",{className:"sheet"},[h("div",{className:"sheet-handle"})]);
+
+  if(s.type==="add"||s.type==="edit"){
+    renderLocForm(sheet,s.type==="edit"?s.data:null);
+  }else if(s.type==="yt"){
+    renderYTForm(sheet);
+  }else if(s.type==="opts"){
+    renderLocOpts(sheet,s.data);
+  }
+
+  overlay.appendChild(sheet);
+  root.appendChild(overlay);
+}
+
+function closeSheet(){setState({sheet:null});}
+
+function renderLocForm(sheet,loc){
+  const isEdit=!!loc;
+  let selIcon=loc?.icon||"pin";
+
+  sheet.appendChild(h("div",{className:"sheet-title"},isEdit?"编辑地点":"添加地点"));
+
+  // Name
+  const nameInput=h("input",{className:"fi",placeholder:"例如：家、公司、学校",value:loc?.name||""});
+  sheet.appendChild(h("div",{className:"fg"},[h("label",{className:"fl"},"地点名称"),nameInput]));
+
+  // Address
+  const addrInput=h("input",{className:"fi",placeholder:"街道地址, 邮编 城市",value:loc?.address||""});
+  sheet.appendChild(h("div",{className:"fg"},[
+    h("label",{className:"fl"},"地址"),
+    h("div",{className:"fh"},"输入完整街道地址，例如：Stationsweg 1, 2312 AV Leiden"),
+    addrInput
+  ]));
+
+  // Icon grid
+  const iconGrid=h("div",{className:"ig"});
+  function renderIcons(){
+    iconGrid.innerHTML="";
+    Object.entries(ICONS).forEach(([k,v])=>{
+      const io=h("div",{className:"io"+(selIcon===k?" sel":""),onclick:()=>{selIcon=k;renderIcons();}},v);
+      iconGrid.appendChild(io);
+    });
+  }
+  renderIcons();
+  sheet.appendChild(h("div",{className:"fg"},[h("label",{className:"fl"},"选择图标"),iconGrid]));
+
+  // Save button
+  sheet.appendChild(h("button",{className:"abtn pri",onclick:()=>{
+    const name=nameInput.value.trim();
+    const addr=addrInput.value.trim();
+    if(!name||!addr)return;
+    const newLoc={id:loc?.id||uid(),name,address:addr,icon:selIcon,order:loc?.order??Date.now()};
+    let locs=[...state.locs];
+    const idx=locs.findIndex(l=>l.id===newLoc.id);
+    if(idx>=0)locs[idx]=newLoc;else locs.push(newLoc);
+    save("locs",locs);
+    setState({locs,sheet:null});
+  }},isEdit?"保存修改":"添加地点"));
+}
+
+function renderYTForm(sheet){
+  sheet.appendChild(h("div",{className:"sheet-title"},"YouTube 搜索"));
+  const input=h("input",{className:"fi",placeholder:"输入搜索关键词...",onkeydown:e=>{if(e.key==="Enter")doSearch();}});
+  function doSearch(){
+    const kw=input.value.trim();
+    if(!kw)return;
+    window.open(`https://www.youtube.com/results?search_query=${encodeURIComponent(kw)}`,"_blank");
+    closeSheet();
+  }
+  sheet.append(
+    h("div",{className:"fg"},input),
+    h("button",{className:"abtn red",onclick:doSearch},"搜索")
+  );
+  setTimeout(()=>input.focus(),100);
+}
+
+function renderLocOpts(sheet,loc){
+  sheet.appendChild(h("div",{className:"sheet-title"},loc.name));
+  sheet.appendChild(h("div",{className:"mi",onclick:()=>{setState({sheet:{type:"edit",data:loc}});}},[
+    h("span",{className:"mi-i"},"✏️"),h("span",{className:"mi-t"},"编辑地点")
+  ]));
+  sheet.appendChild(h("div",{className:"mi",onclick:()=>{
+    const locs=state.locs.filter(l=>l.id!==loc.id);
+    save("locs",locs);
+    setState({locs,sheet:null});
+  }},[
+    h("span",{className:"mi-i"},"🗑️"),h("span",{className:"mi-t dg"},"删除地点")
+  ]));
+}
+
+// ── Settings ──
+function renderSettings(){
+  const page=h("div",{className:"stp"},[
+    h("div",{className:"sth"},[
+      h("button",{className:"stb",onclick:()=>setState({page:"home"})},"←"),
+      h("div",{className:"stt"},"设置")
+    ]),
+    h("div",{className:"sts"},[
+      h("div",{className:"stl"},"默认导航应用"),
+      ...NAV_APPS.map(a=>h("div",{className:"nao"+(state.navApp===a.id?" sel":""),onclick:()=>{
+        save("app",a.id);setState({navApp:a.id});
+      }},[
+        h("span",{className:"nai"},a.icon),
+        h("span",{className:"nal"},a.label),
+        state.navApp===a.id?h("span",{className:"nac"},"✓"):null
+      ]))
+    ]),
+    h("div",{className:"sts"},[
+      h("div",{className:"stl"},"关于"),
+      h("div",{className:"abt"},[
+        h("div",{className:"abt-ti"},"🚀 "+APP),
+        h("div",{className:"abt-v"},"版本 1.2.0"),
+        h("div",{className:"abt-d"},"极简出行助手 — 一键出发")
+      ])
+    ]),
+    h("div",{style:{flex:"1"}}),
+    h("div",{className:"watermark"},"Design by Jason LiHao")
+  ]);
+  root.appendChild(page);
+}
+
+// ── Init ──
+render();
+</script>
+</body>
+</html>
