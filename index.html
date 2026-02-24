@@ -12,6 +12,7 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   background: #f5f5f0;
+  color: #111;
 }
 
 .app {
@@ -21,17 +22,13 @@ body {
   padding: 20px;
 }
 
-h2 { margin: 0 0 10px 0; }
-
-.sub {
-  color: #666;
-  margin-bottom: 18px;
-}
+h2 { margin: 0 0 10px 0; font-size: 1.6rem; }
+.sub { color: #666; margin-bottom: 14px; line-height: 1.35; }
 
 .transport {
   display: flex;
   gap: 8px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .transport button {
@@ -48,12 +45,32 @@ h2 { margin: 0 0 10px 0; }
 .transport button.active {
   background: #2563eb;
   color: white;
-  font-weight: 600;
+  font-weight: 650;
 }
 
-.transport button:active {
-  transform: scale(0.97);
+.transport button:active { transform: scale(0.97); }
+
+/* Nearby quick buttons */
+.nearby {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
 }
+
+.nearby button {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+  font-size: 0.95rem;
+  font-weight: 650;
+  transition: 0.15s;
+}
+
+.nearby button:active { transform: scale(0.97); }
 
 .card {
   background: white;
@@ -63,9 +80,79 @@ h2 { margin: 0 0 10px 0; }
   box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   cursor: pointer;
   transition: 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .card:active { transform: scale(0.97); }
+
+.card .info { flex: 1; min-width: 0; }
+.card .title { font-weight: 750; font-size: 1.05rem; }
+.card .addr {
+  margin-top: 4px;
+  color: #666;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moreBtn {
+  border: none;
+  background: transparent;
+  font-size: 1.35rem;
+  padding: 6px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #999;
+  flex: 0 0 auto;
+}
+.moreBtn:active { background: #f0f0ea; color:#666; }
+
+.primaryBtn {
+  margin-top: 10px;
+  background: #2563eb;
+  color: white;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.primaryBtn:active { opacity: 0.92; transform: scale(0.99); }
+
+.secondaryBtn {
+  margin-top: 10px;
+  background: #fff;
+  color: #2563eb;
+  padding: 14px;
+  border: 1.5px solid #cfe0ff;
+  border-radius: 14px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.secondaryBtn:active { opacity: 0.92; transform: scale(0.99); }
+
+.dangerBtn {
+  margin-top: 10px;
+  background: #ef4444;
+  color: #fff;
+  padding: 14px;
+  border: none;
+  border-radius: 14px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dangerBtn:active { opacity: 0.92; transform: scale(0.99); }
 
 input {
   width: 100%;
@@ -73,21 +160,20 @@ input {
   border-radius: 12px;
   border: 1px solid #ddd;
   font-size: 1rem;
+  box-sizing: border-box;
+  outline: none;
+  background: #fff;
 }
+input:focus { border-color: #2563eb; }
 
-.button {
-  margin-top: 12px;
-  background: #2563eb;
-  color: white;
-  padding: 14px;
-  border: none;
-  border-radius: 12px;
-  width: 100%;
-  font-size: 1rem;
-  cursor: pointer;
+.sectionTitle { margin: 18px 0 10px 0; font-size: 1.2rem; }
+
+.tip {
+  margin-top: 10px;
+  color: #777;
+  font-size: 0.85rem;
+  line-height: 1.35;
 }
-
-.button:active { opacity: 0.9; }
 
 .small {
   margin-top: 18px;
@@ -95,64 +181,241 @@ input {
   color: #b8b8b0;
   font-size: 0.75rem;
 }
+
+/* Empty */
+.empty {
+  background: #fff;
+  padding: 18px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  color: #666;
+  line-height: 1.4;
+}
+.empty strong { color:#111; }
+
+/* Modal */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  border-radius: 22px 22px 0 0;
+  padding: 18px 18px 20px 18px;
+  box-shadow: 0 -8px 22px rgba(0,0,0,0.12);
+  max-height: 85vh;
+  overflow: auto;
+}
+
+.handle {
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background: #ddd;
+  margin: 0 auto 14px auto;
+}
+
+.sheetTitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0 0 14px 0;
+  letter-spacing: -0.02em;
+}
+
+.field { margin-bottom: 12px; }
+.label { font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; display: block; color:#111; }
+
+.rowBtns { display:flex; gap:10px; }
+.rowBtns button { flex:1; }
+
+hr { border: none; height: 1px; background: #e7e7df; margin: 18px 0; }
 </style>
 </head>
 
 <body>
 <div class="app">
 
-<h2>🚀 出行助理</h2>
-<div class="sub">极简出行 · 一键导航 · 一键搜索</div>
+  <h2>🚀 出行助理</h2>
+  <div class="sub">初始不包含任何地址（方便分享给别人）。你可以在本机添加常用地点，之后会自动记住。</div>
 
-<!-- 出行方式选择 -->
-<div class="transport">
-  <button id="walkBtn" class="active" onclick="setMode('walking')">🚶 步行</button>
-  <button id="busBtn" onclick="setMode('transit')">🚌 公交</button>
+  <!-- 出行方式选择 -->
+  <div class="transport">
+    <button id="walkBtn" class="active" onclick="setMode('walking')">🚶 步行</button>
+    <button id="busBtn" onclick="setMode('transit')">🚌 公交</button>
+  </div>
+
+  <!-- 周边快捷搜索 -->
+  <div class="nearby">
+    <button onclick="nearbySearch('超市')">🛒 超市</button>
+    <button onclick="nearbySearch('中餐馆')">🥟 中餐馆</button>
+    <button onclick="nearbySearch('公园')">🌳 公园</button>
+  </div>
+
+  <div id="locationsArea"></div>
+
+  <button class="primaryBtn" onclick="openAdd()">＋ 添加常用地点</button>
+
+  <hr>
+
+  <div class="sectionTitle">▶️ YouTube 搜索</div>
+  <input id="ytInput" placeholder="输入搜索关键词（中文也可以）" autocomplete="off">
+  <button class="primaryBtn" onclick="searchYT()">打开 YouTube App 搜索</button>
+  <div class="tip">
+    Android：优先唤起 YouTube App；如果未安装或被限制，会自动回退到网页。<br>
+    周边搜索：会请求定位权限以获得“附近”结果（仅在本机使用，不上传服务器）。拒绝定位也能搜索，但准确度较低。
+  </div>
+
+  <div class="small">Design by Jason LiHao</div>
 </div>
 
-<div class="card" onclick="navigate('Lange Voort 261C, 2343 CE Oegstgeest')">
-🎓 橙子学校
-</div>
+<!-- Bottom Sheet Modal -->
+<div class="overlay" id="overlay" onclick="onOverlayClick(event)">
+  <div class="sheet" id="sheet">
+    <div class="handle"></div>
+    <div class="sheetTitle" id="sheetTitle">编辑地点</div>
 
-<div class="card" onclick="navigate('Mangoweg 271, 2321 HZ Leiden')">
-🏠 旧家
-</div>
+    <div class="field">
+      <label class="label" for="nameInput">地点名称</label>
+      <input id="nameInput" placeholder="例如：家 / 学校 / 超市">
+    </div>
 
-<div class="card" onclick="navigate('Rhijngeesterstraatweg 22, 2342 AM Oegstgeest')">
-❤️ 新家
-</div>
+    <div class="field">
+      <label class="label" for="addrInput">地址</label>
+      <input id="addrInput" placeholder="例如：Stationsweg 1, 2312 AV Leiden">
+    </div>
 
-<hr style="margin:24px 0;">
+    <div id="editOnlyArea" style="display:none;">
+      <button class="dangerBtn" onclick="deleteCurrent()">删除这个地点</button>
+    </div>
 
-<h3>▶️ YouTube 搜索</h3>
-<input id="ytInput" placeholder="输入搜索关键词">
-<button class="button" onclick="searchYT()">打开 YouTube App 搜索</button>
-
-<div class="small">Design by Jason LiHao</div>
-
+    <div class="rowBtns">
+      <button class="secondaryBtn" onclick="closeSheet()">取消</button>
+      <button class="primaryBtn" onclick="saveCurrent()">保存</button>
+    </div>
+  </div>
 </div>
 
 <script>
+/* =======================
+   本地持久化（localStorage）
+   ======================= */
 
-let travelMode = "walking";
+const STORAGE_KEY = "ego_locations_v1";
+const MODE_KEY = "ego_mode_v1";
 
-function setMode(mode){
-  travelMode = mode;
-
-  document.getElementById("walkBtn").classList.remove("active");
-  document.getElementById("busBtn").classList.remove("active");
-
-  if(mode === "walking"){
-    document.getElementById("walkBtn").classList.add("active");
-  } else {
-    document.getElementById("busBtn").classList.add("active");
+function loadLocations() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
   }
 }
 
-function navigate(address){
+function saveLocations(locs) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(locs));
+  } catch {}
+}
 
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+
+/* =======================
+   状态
+   ======================= */
+
+let travelMode = (function(){
+  try { return localStorage.getItem(MODE_KEY) || "walking"; } catch { return "walking"; }
+})();
+let locations = loadLocations();
+
+/* 当前正在编辑的地点 id（新增时为 null） */
+let editingId = null;
+
+/* =======================
+   出行方式
+   ======================= */
+
+function setMode(mode){
+  travelMode = mode;
+  try { localStorage.setItem(MODE_KEY, mode); } catch {}
+
+  document.getElementById("walkBtn").classList.toggle("active", mode === "walking");
+  document.getElementById("busBtn").classList.toggle("active", mode === "transit");
+}
+
+/* 初始化按钮状态 */
+setMode(travelMode);
+
+/* =======================
+   渲染地点列表
+   ======================= */
+
+function renderLocations(){
+  const area = document.getElementById("locationsArea");
+  area.innerHTML = "";
+
+  if (!locations.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.innerHTML = `
+      <strong>还没有常用地点。</strong><br>
+      点击下方“添加常用地点”，把学校/超市/朋友家等保存下来。<br>
+      以后打开网页会自动记住（除非你清理浏览器数据或使用无痕模式）。
+    `;
+    area.appendChild(empty);
+    return;
+  }
+
+  locations.forEach(loc => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const info = document.createElement("div");
+    info.className = "info";
+    info.innerHTML = `<div class="title">${escapeHtml(loc.name)}</div><div class="addr">${escapeHtml(loc.address)}</div>`;
+
+    // 点击卡片：直接导航（不新开页）
+    info.onclick = () => navigateToAddress(loc.address);
+
+    const more = document.createElement("button");
+    more.className = "moreBtn";
+    more.textContent = "⋯";
+    more.onclick = (e) => {
+      e.stopPropagation();
+      openEdit(loc.id);
+    };
+
+    card.appendChild(info);
+    card.appendChild(more);
+    area.appendChild(card);
+  });
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, (m) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[m]));
+}
+
+/* =======================
+   导航（不产生空白页）
+   ======================= */
+
+function navigateToAddress(address){
   const modeParam = travelMode === "walking" ? "walking" : "transit";
-
   const url =
     "https://www.google.com/maps/dir/?api=1&destination=" +
     encodeURIComponent(address) +
@@ -161,57 +424,161 @@ function navigate(address){
   window.location.href = url;
 }
 
-function isAndroid() {
-  return /Android/i.test(navigator.userAgent);
+/* =======================
+   周边搜索（超市/中餐馆/公园）
+   - 优先用定位拼接 lat,lng 让结果更“附近”
+   - 拒绝定位则回退到普通 Google Maps 搜索
+   ======================= */
+
+function nearbySearch(keyword){
+  const q = encodeURIComponent(keyword);
+
+  if (!navigator.geolocation) {
+    // 无定位能力，直接搜索
+    window.location.href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      // query=关键词&query_place_id 不稳定，这里用 query=关键词+@lat,lng 方式更通用
+      window.location.href = `https://www.google.com/maps/search/?api=1&query=${q}%20near%20${lat},${lng}`;
+    },
+    () => {
+      // 用户拒绝/失败，回退到普通搜索
+      window.location.href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+    },
+    {
+      enableHighAccuracy: false,
+      timeout: 6000,
+      maximumAge: 600000
+    }
+  );
 }
 
-function isIOS() {
-  return /iPhone|iPad|iPod/i.test(navigator.userAgent);
-}
+/* =======================
+   YouTube：Android 优先 App
+   ======================= */
+
+function isAndroid() { return /Android/i.test(navigator.userAgent); }
+function isIOS() { return /iPhone|iPad|iPod/i.test(navigator.userAgent); }
 
 function searchYT(){
-  const kw = document.getElementById("ytInput").value.trim();
+  const kw = (document.getElementById("ytInput").value || "").trim();
   if(!kw) return;
 
   const q = encodeURIComponent(kw);
   const webUrl = "https://www.youtube.com/results?search_query=" + q;
 
   if (isAndroid()) {
-
     const intentUrl =
       "intent://www.youtube.com/results?search_query=" + q +
       "#Intent;scheme=https;package=com.google.android.youtube;end";
 
     window.location.href = intentUrl;
 
-    setTimeout(function(){
+    setTimeout(() => {
       window.location.href = webUrl;
     }, 900);
-
     return;
   }
 
   if (isIOS()) {
-
     const appUrl = "youtube://search?query=" + q;
     window.location.href = appUrl;
 
-    setTimeout(function(){
+    setTimeout(() => {
       window.location.href = webUrl;
     }, 900);
-
     return;
   }
 
   window.location.href = webUrl;
 }
 
+/* Enter 触发搜索 */
 document.getElementById("ytInput").addEventListener("keydown", function(e){
-  if(e.key === "Enter"){
-    searchYT();
-  }
+  if(e.key === "Enter") searchYT();
 });
 
+/* =======================
+   地点新增 / 编辑 / 删除
+   ======================= */
+
+function openAdd(){
+  editingId = null;
+  document.getElementById("sheetTitle").textContent = "添加地点";
+  document.getElementById("nameInput").value = "";
+  document.getElementById("addrInput").value = "";
+  document.getElementById("editOnlyArea").style.display = "none";
+  openSheet();
+}
+
+function openEdit(id){
+  const loc = locations.find(x => x.id === id);
+  if(!loc) return;
+
+  editingId = id;
+  document.getElementById("sheetTitle").textContent = "编辑地点";
+  document.getElementById("nameInput").value = loc.name || "";
+  document.getElementById("addrInput").value = loc.address || "";
+  document.getElementById("editOnlyArea").style.display = "block";
+  openSheet();
+}
+
+function saveCurrent(){
+  const name = (document.getElementById("nameInput").value || "").trim();
+  const address = (document.getElementById("addrInput").value || "").trim();
+
+  if(!name || !address) return;
+
+  if(editingId === null){
+    locations.push({ id: uid(), name, address });
+  } else {
+    const idx = locations.findIndex(x => x.id === editingId);
+    if(idx >= 0) locations[idx] = { ...locations[idx], name, address };
+  }
+
+  saveLocations(locations);
+  renderLocations();
+  closeSheet();
+}
+
+function deleteCurrent(){
+  if(editingId === null) return;
+
+  locations = locations.filter(x => x.id !== editingId);
+  saveLocations(locations);
+  renderLocations();
+  closeSheet();
+}
+
+/* =======================
+   Sheet 控制
+   ======================= */
+
+function openSheet(){
+  const overlay = document.getElementById("overlay");
+  overlay.style.display = "flex";
+  setTimeout(() => document.getElementById("nameInput").focus(), 50);
+}
+
+function closeSheet(){
+  const overlay = document.getElementById("overlay");
+  overlay.style.display = "none";
+}
+
+function onOverlayClick(e){
+  if(e.target && e.target.id === "overlay") closeSheet();
+}
+
+/* =======================
+   初始化
+   ======================= */
+
+renderLocations();
 </script>
 
 </body>
